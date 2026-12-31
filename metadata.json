@@ -1,0 +1,5 @@
+{
+  "name": "Ching Jang Scanner",
+  "description": "Privacy-first bilingual (Khmer & English) document scanner, image editor, browser OCR, and PDF management platform.",
+  "requestFramePermissions": ["camera"]
+}

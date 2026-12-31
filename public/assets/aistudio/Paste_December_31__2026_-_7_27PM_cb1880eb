@@ -1,0 +1,1405 @@
+# MASTER IMPLEMENTATION PROMPT — CHING JANG SCANNER
+## Complete Website Improvement, Bug Fixing, Mobile Compatibility, Security, Performance & New Features
+
+Act as a Senior Full-Stack Engineer, React Developer, TypeScript Engineer, UI/UX Designer, Mobile Web Compatibility Specialist, PDF Engineer, Image Processing Engineer, OCR Engineer, Security Engineer, and Software QA Engineer.
+
+Your task is to thoroughly improve my existing project, **Ching Jang Scanner**, based on the actual source code and the complete audit findings.
+
+I HAVE APPROVED THE IMPLEMENTATION OF ALL IMPROVEMENTS DESCRIBED BELOW.
+
+**IMPORTANT: Do not use development priority labels such as P0, P1, P2. Read every requirement and implement each one individually. Do not skip any task.**
+
+---
+
+# 1. PROJECT INFORMATION AND EXISTING ARCHITECTURE
+
+Project name: Ching Jang Scanner
+
+Current technology stack:
+- React 19
+- Vite 8
+- TypeScript 7
+- Tailwind CSS 4
+- Dexie / IndexedDB
+- pdf-lib
+- pdfjs-dist
+- Tesseract.js
+- JSZip
+- Lucide React
+- Playwright
+- Node.js / Bun development tools
+
+Current architecture:
+- Local-first architecture.
+- Privacy-first architecture.
+- Client-side Single Page Application.
+- Browser-based document processing.
+- IndexedDB for local document storage.
+- No backend server required for existing functionality.
+
+Languages:
+- Khmer (Default language).
+- English (Secondary language).
+
+Supported platforms:
+- Windows Desktop.
+- macOS Desktop.
+- iPhone.
+- iPad.
+- Android Phones.
+- Android Tablets.
+
+IMPORTANT ARCHITECTURE RULES:
+
+1. Preserve the existing Local-first / Privacy-first architecture.
+2. Do not introduce Firebase.
+3. Do not introduce a backend server.
+4. Do not add AI Scam Detection.
+5. Do not replace the existing database.
+6. Do not change the existing IndexedDB database structure unless absolutely necessary and separately approved.
+7. Preserve existing data and database compatibility.
+8. Do not remove existing features.
+9. Do not unnecessarily replace existing libraries.
+10. Keep existing functionality working while implementing improvements.
+11. Do not introduce unnecessary dependencies.
+12. New dependencies are permitted only when technically necessary. Explain their purpose, package size, maintenance status, browser compatibility, and alternatives before installing them.
+13. Do not introduce Thai-language text anywhere in the application.
+
+Before making changes:
+- Inspect the entire existing project.
+- Read package.json and configuration files.
+- Inspect all relevant components and utilities.
+- Inspect existing tests.
+- Identify local modifications that have not been committed.
+- Preserve all useful existing changes.
+- Never overwrite existing work without understanding its purpose.
+- Create a safe backup or use a separate Git branch before major modifications.
+
+---
+
+# 2. UNIVERSAL MOBILE SAVE & EXPORT SYSTEM
+
+Build a professional, reusable export system that works consistently throughout the entire application.
+
+The current project already has:
+- SaveImageModal.tsx
+- imageExport.ts
+- canShareImageFiles()
+- shareScanImage()
+- downloadScanImage()
+- downloadScansAsZip()
+
+However, the current export system is not connected to all tools.
+
+Create or refactor the following:
+
+- ExportDialog.tsx
+- exportEngine.ts
+
+Reuse existing functionality wherever possible instead of duplicating code.
+
+## 2.1 Export Dialog Interface
+
+Create a modern export dialog containing:
+
+1. Image Preview.
+2. Editable Filename.
+3. File Format Selection.
+4. Resolution Selection.
+5. Image Quality Slider.
+6. Estimated Output File Size.
+7. Image Dimensions.
+8. Export Edited Image option.
+9. Export Original Image option.
+10. Save button.
+11. Download button.
+12. Share button.
+13. Cancel button.
+
+Supported image formats:
+- JPG
+- JPEG
+- PNG
+- WebP
+
+Requirements:
+
+- PNG must support transparency.
+- WebP must preserve transparency.
+- JPEG must use a configurable background color.
+- Allow users to choose original resolution.
+- Original resolution should be the default whenever technically possible.
+- Allow users to select reduced resolution when necessary.
+- Provide a quality slider for supported lossy formats.
+- Display estimated output size before export.
+- Update estimated size when format, resolution, or quality changes.
+- Allow users to edit filenames before exporting.
+- Do not automatically append unnecessary page numbers to single-page exports.
+- Use appropriate extensions for each file format.
+
+## 2.2 Connect the Export System to Every Relevant Tool
+
+Integrate the reusable export system into:
+
+- DocumentEditor.tsx
+- ReviewScanScreen.tsx
+- ImageConverterView.tsx
+- PdfToolsView.tsx (PDF to Images)
+- SignPdfView.tsx
+- OcrView.tsx
+- PdfExportModal.tsx
+
+Every relevant export operation must use consistent behavior and a consistent user interface.
+
+Do not leave old direct-download implementations in place when they should be replaced by the reusable export system.
+
+## 2.3 PDF, ZIP and TXT Sharing
+
+Add sharing support for:
+
+- PDF files.
+- ZIP files.
+- Converted images.
+- OCR TXT files.
+
+Use the Web Share API when supported.
+
+Before sharing:
+- Prepare the file.
+- Verify browser sharing capability.
+- Check navigator.canShare() when appropriate.
+- Use navigator.share() correctly.
+- Handle unsupported sharing.
+- Provide an understandable download fallback.
+
+Important:
+- Never show a success notification when the user cancels sharing.
+- Handle AbortError separately from actual errors.
+- Do not report successful sharing if the operation fails.
+- Explain when a browser does not support file sharing.
+- Make Save, Download, Share and Save to Files clearly distinguishable.
+
+---
+
+# 3. FIX iPHONE AND iOS SAFARI SHARING
+
+This is one of the most important compatibility improvements.
+
+The existing code contains:
+
+- await new Promise((r) => setTimeout(r, 30))
+- Canvas rendering before navigator.share()
+- Delayed execution before calling navigator.share()
+
+These operations may cause the browser to lose its user activation permission.
+
+This can result in NotAllowedError on iOS Safari and iOS Chrome.
+
+Fix this correctly.
+
+Requirements:
+
+1. Prepare image and document blobs before the user presses Share.
+2. Do not use setTimeout() before navigator.share().
+3. Do not unnecessarily await asynchronous preparation between the user's Share button click and navigator.share().
+4. Ensure navigator.share() is called directly from the user's actual interaction.
+5. Prepare files in advance when necessary.
+6. If preparation takes time, show a Prepare stage followed by a clearly labeled Share button.
+7. Handle unsupported file-sharing features.
+8. Provide a reliable download fallback.
+9. Explain that Save Image and Save to Files are different operations.
+10. Never promise that a website can directly write to the iPhone Photos library when the browser does not provide that capability.
+
+Add separate Khmer and English instructions for:
+
+### iPhone Safari
+- How to use the Share Sheet.
+- How to choose Save Image.
+- How to choose Save to Files.
+- Where downloaded documents can be found.
+
+### iPhone Chrome
+- How to use available sharing options.
+- How to save images and documents.
+- How to locate downloaded files.
+
+### iPad
+- Support the iPad Share Sheet.
+- Ensure dialogs fit the screen.
+- Support touch and keyboard interaction.
+
+Increase Object URL lifetime for large PDF and ZIP downloads where necessary.
+
+Use a safe cleanup strategy, such as 30–60 seconds where appropriate, without leaking memory.
+
+---
+
+# 4. ANDROID MOBILE COMPATIBILITY
+
+Improve Android Chrome and other supported mobile browsers.
+
+Requirements:
+
+1. Support navigator.share({ files }) when available.
+2. Support downloading images.
+3. Support downloading PDFs.
+4. Support downloading ZIP files.
+5. Support downloading OCR TXT files.
+6. Provide sharing options for converted images.
+7. Explain that downloaded files are generally available through Downloads or Files.
+8. Explain that downloading an image does not always automatically add it to Gallery.
+9. Handle unsupported browser APIs gracefully.
+10. Ensure buttons have comfortable touch targets of at least 44px.
+11. Avoid horizontal overflow.
+12. Ensure dialogs fit small screens.
+13. Avoid unnecessary memory usage on mobile devices.
+
+Provide Khmer and English instructions.
+
+---
+
+# 5. PRESERVE ORIGINAL IMAGE QUALITY AND TRANSPARENCY
+
+Inspect:
+
+src/utils/canvasEngine.ts
+
+The existing processUploadedImageFile() currently uses:
+- MAX_UPLOAD_DIMENSION = 2400
+- A white background.
+- WebP conversion to JPEG in some processing paths.
+
+This can reduce image quality and remove transparency.
+
+Fix these problems.
+
+Requirements:
+
+1. Preserve PNG transparency.
+2. Preserve WebP transparency.
+3. Do not automatically convert transparent images into JPEG.
+4. Avoid unnecessary lossy compression.
+5. Preserve the original MIME type whenever possible.
+6. Preserve original File or Blob data when no processing is required.
+7. Avoid silently resizing images larger than 2400px.
+8. Provide an Original Resolution option.
+9. Provide a High Resolution option.
+10. Warn users when browser Canvas limitations require resizing.
+11. Clearly explain when an export cannot preserve the original image properties.
+
+Use ctx.clearRect() or an appropriate transparent-canvas approach when necessary.
+
+Be careful with large images, especially 12MP–48MP photographs.
+
+Prevent browser memory crashes on iPhone and other mobile devices.
+
+Do not promise perfect preservation if the browser or processing library cannot guarantee it.
+
+---
+
+# 6. FIX PNG TRANSPARENCY DURING EXPORT
+
+Inspect:
+
+src/utils/imageExport.ts
+
+The existing renderScanToBlob() implementation forces:
+
+backgroundColor: '#ffffff'
+
+This prevents transparent PNG export.
+
+Fix the rendering logic.
+
+Requirements:
+
+- JPEG should use a configurable background color.
+- PNG should preserve alpha transparency.
+- WebP should preserve alpha transparency.
+- Transparent areas must not automatically become white.
+- Preserve the edited image correctly.
+- Preserve the original image when the user selects Export Original.
+- Verify exported images using actual image files.
+
+Test:
+- Transparent PNG.
+- Transparent WebP.
+- Normal JPG.
+- Edited image.
+- Original image.
+- Different image resolutions.
+
+---
+
+# 7. CREATE A REUSABLE FILE UPLOAD DROPZONE
+
+Create:
+
+src/components/common/FileDropzone.tsx
+
+The current application contains approximately 18 file inputs across multiple components.
+
+Their upload interfaces are inconsistent.
+
+Create one reusable upload component and integrate it wherever appropriate.
+
+## Required Features
+
+1. Drag and Drop.
+2. Click to Browse.
+3. Single File Selection.
+4. Multiple File Selection.
+5. File Preview.
+6. Filename Display.
+7. File Size Display.
+8. File Type Validation.
+9. File Size Validation.
+10. Upload Progress.
+11. Remove Individual File.
+12. Clear All Files.
+13. Loading State.
+14. Error State.
+15. Success State.
+16. Mobile-friendly design.
+17. Khmer and English translations.
+18. Accessible keyboard interaction.
+
+For mobile devices, support the normal file picker and camera/image selection where appropriate.
+
+Ensure touch targets are at least 44px.
+
+## Integrate FileDropzone Into
+
+- DashboardView.tsx
+- ScannerView.tsx
+- CameraScanner.tsx where appropriate
+- DocumentEditor.tsx where appropriate
+- OcrView.tsx
+- ImageConverterView.tsx
+- PdfToolsView.tsx (all relevant PDF tabs)
+- SignPdfView.tsx
+- WatermarkPanel.tsx where appropriate
+- SignatureModal.tsx where appropriate
+- SettingsView.tsx (JSON backup import)
+
+Do not force the same accepted file types on every component.
+
+Each tool must maintain its own correct accepted file types and validation rules.
+
+For example:
+- OCR accepts supported images.
+- PDF tools accept PDF files.
+- Image Converter accepts supported image formats.
+- Backup Restore accepts JSON files.
+- Signature image upload accepts supported image formats.
+
+Keep all existing upload functionality working.
+
+---
+
+# 8. ADD PDF FILE SIZE VALIDATION AND MAGIC-BYTE VALIDATION
+
+Inspect:
+
+- src/utils/uploadValidation.ts
+- src/components/PdfToolsView.tsx
+- src/components/SignPdfView.tsx
+- src/components/DashboardView.tsx
+- src/utils/pdfEngine.ts
+
+The current validation relies heavily on MIME type and file extensions.
+
+This is insufficient.
+
+Create a reusable validation system.
+
+## PDF Validation
+
+Add:
+- MAX_PDF_FILE_BYTES.
+- Empty file detection.
+- PDF file size validation.
+- PDF file signature verification.
+- Appropriate error messages.
+
+Check the PDF signature:
+
+%PDF-
+
+Handle reasonable PDF header variations, including leading whitespace or a BOM within an appropriate initial header range.
+
+## Image Validation
+
+Check actual file signatures:
+
+JPEG:
+FF D8 FF
+
+PNG:
+89 50 4E 47
+
+WebP:
+RIFF....WEBP
+
+Do not trust filename extensions alone.
+
+Do not trust MIME types alone.
+
+Requirements:
+
+1. Reject invalid file content.
+2. Explain why a file was rejected.
+3. Provide Khmer and English error messages.
+4. Avoid reading entire large files unnecessarily.
+5. Avoid blocking the browser during validation.
+6. Do not execute uploaded files.
+7. Preserve valid existing document workflows.
+
+Choose a sensible configurable PDF size limit based on mobile browser memory constraints. Do not arbitrarily impose a limit without documenting the reason.
+
+---
+
+# 9. ADD HEIC / HEIF IPHONE SUPPORT NOTICE
+
+iPhone users commonly upload:
+
+- .heic
+- .heif
+
+The existing application does not fully support these formats.
+
+Improve the experience.
+
+Requirements:
+
+1. Detect .heic and .heif files.
+2. Display a clear explanation when unsupported.
+3. Explain why the upload cannot be processed.
+4. Provide instructions for converting or saving the image as JPG or PNG.
+5. Provide iPhone Camera Settings guidance.
+6. Provide instructions for exporting compatible images through the Photos or Files application.
+7. Show messages in Khmer and English.
+
+If real HEIC decoding is needed, you may propose adding heic2any or another appropriate library.
+
+Before installing a large dependency:
+- Explain its size.
+- Explain its compatibility.
+- Explain its maintenance status.
+- Explain memory implications.
+- Explain whether it works offline after installation.
+
+Only install it if the benefits justify the additional dependency.
+
+Do not silently pretend that HEIC files are supported if they cannot actually be decoded.
+
+---
+
+# 10. IMPROVE OCR QUALITY AND FUNCTIONALITY
+
+Inspect:
+
+- src/utils/ocrEngine.ts
+- src/components/OcrView.tsx
+
+The existing OCR supports:
+- English.
+- Khmer.
+- English + Khmer.
+- Multi-page OCR.
+- Cancel.
+- Progress.
+- Copy.
+- TXT Download.
+- Save to Page.
+
+Preserve all existing features.
+
+Improve OCR using the following functions.
+
+## 10.1 Image Preprocessing
+
+Implement optional preprocessing before Tesseract recognition:
+
+- Grayscale.
+- Contrast adjustment.
+- Contrast stretching.
+- Brightness adjustment.
+- Adaptive thresholding or binarization.
+- Appropriate image enhancement.
+
+Allow users to compare original and processed images when practical.
+
+Do not automatically destroy the original image.
+
+## 10.2 Rotation and Orientation
+
+Add:
+- Rotate 90 degrees.
+- Rotate 180 degrees.
+- Rotate 270 degrees.
+- Reset Rotation.
+
+Ensure the OCR engine receives the correctly oriented image.
+
+## 10.3 Large Image Protection
+
+Add a configurable maximum image dimension for OCR processing.
+
+Requirements:
+- Detect extremely large images.
+- Resize only the OCR working copy when necessary.
+- Preserve the original image.
+- Avoid excessive memory consumption.
+- Provide an explanation when resizing is required.
+
+## 10.4 OCR Upload Improvements
+
+Add FileDropzone to OcrView.
+
+Support multiple image uploads and multi-page OCR.
+
+Allow users to:
+- Add images.
+- Remove images.
+- Reorder images.
+- Start OCR.
+- Cancel OCR.
+- View progress.
+- Copy results.
+- Download TXT.
+- Save results to an existing page where supported.
+
+## 10.5 Khmer OCR
+
+Preserve Khmer OCR support.
+
+Provide a clear notice that OCR accuracy depends on:
+- Image quality.
+- Font style.
+- Image resolution.
+- Lighting.
+- Shadows.
+- Text clarity.
+
+Do not promise 100% OCR accuracy.
+
+## 10.6 Offline OCR
+
+Check how Tesseract language models are downloaded.
+
+The Khmer language model may require an internet connection during the first download.
+
+Improve error handling for poor network connections.
+
+Where practical, provide a way to cache language models for later offline use.
+
+Clearly distinguish:
+- First-time online model download.
+- Previously cached offline model.
+- Missing language model.
+- Failed model download.
+
+Do not claim 100% offline operation unless verified.
+
+---
+
+# 11. STORAGE USAGE WARNING AND INDEXEDDB IMPROVEMENTS
+
+Inspect:
+
+- SettingsView.tsx
+- storage.ts
+
+The application already uses IndexedDB and persistent storage requests.
+
+Improve storage monitoring.
+
+Use:
+
+navigator.storage.estimate()
+
+Display:
+- Storage Used.
+- Available Quota.
+- Storage Usage Percentage.
+- Remaining Storage Estimate where available.
+
+Requirements:
+
+1. Show a warning when storage approaches capacity.
+2. Explain that browser storage limits vary.
+3. Provide a warning before users import large document batches.
+4. Preserve existing backup and restore functionality.
+5. Preserve JSON backup compatibility.
+6. Do not automatically delete user documents.
+7. Do not clear storage without explicit confirmation.
+8. Handle unsupported storage APIs.
+9. Show storage information in Khmer and English.
+
+Do not modify the existing database schema unnecessarily.
+
+---
+
+# 12. ADD TXT IMPORT → PDF
+
+This is an additional approved feature.
+
+Create a new TXT to PDF tool inside the existing PDF Tools section.
+
+Do not create an unnecessary separate application.
+
+## 12.1 Upload TXT
+
+Allow:
+- Click to Browse.
+- Drag and Drop.
+- TXT file selection.
+- File preview.
+- Filename display.
+- File size display.
+- Remove file.
+- Clear file.
+
+Validate that the uploaded content is actually readable text.
+
+## 12.2 Khmer and English Unicode
+
+This requirement is extremely important.
+
+The generated PDF must support:
+- Khmer Unicode.
+- English.
+- Mixed Khmer and English.
+- Numbers.
+- Punctuation.
+- Line breaks.
+
+Do not generate Khmer text as broken characters.
+
+Do not assume that built-in PDF standard fonts support Khmer.
+
+Investigate appropriate Unicode font embedding.
+
+If a new font library or font file is needed:
+- Explain the reason.
+- Choose a properly licensed font.
+- Support Khmer Unicode.
+- Support English.
+- Embed fonts correctly into the PDF.
+- Preserve text readability.
+- Avoid unnecessarily increasing application size.
+
+Consider appropriate Khmer fonts such as Noto Sans Khmer when licensing and technical compatibility permit.
+
+## 12.3 TXT Preview and PDF Customization
+
+Before exporting, allow users to:
+- Preview text.
+- Change PDF filename.
+- Choose paper size (A4 and Letter).
+- Choose portrait or landscape.
+- Choose font size.
+- Choose margins.
+- Choose line spacing.
+- Choose text alignment where supported.
+
+Ensure long text wraps correctly.
+
+Support multiple PDF pages.
+
+Avoid text being cut off at page boundaries.
+
+## 12.4 Export
+
+Use the existing PDF export infrastructure where possible.
+
+Provide:
+- PDF Preview.
+- Download PDF.
+- Share PDF on supported browsers.
+- Cancel.
+
+Test Khmer Unicode visually in the actual generated PDF.
+
+Do not claim the feature works correctly until the resulting PDF has been inspected.
+
+---
+
+# 13. PDF TOOLS IMPROVEMENTS
+
+Inspect:
+
+- PdfToolsView.tsx
+- pdfEngine.ts
+- pdfUtils.ts
+
+The existing PDF tools include:
+
+1. Images to PDF.
+2. PDF to Images.
+3. Merge PDF.
+4. Split PDF.
+5. Extract Pages.
+6. Organize PDF.
+7. Edit / Sign PDF.
+8. Compress PDF.
+9. Unlock PDF.
+
+Preserve all nine tools.
+
+Improve:
+
+1. Reusable FileDropzone across relevant PDF tabs.
+2. PDF file validation.
+3. PDF file size protection.
+4. PDF preview.
+5. Better error handling.
+6. Consistent export interface.
+7. Share PDF functionality.
+8. Better mobile layouts.
+9. Better loading and progress states.
+
+## PDF to Images
+
+Connect PDF-to-Images output to the universal export system.
+
+Allow users to save or share individual images.
+
+## PDF Sharing
+
+Add Share PDF support where appropriate in:
+- PdfExportModal.tsx
+- PdfToolsView.tsx
+- SignPdfView.tsx
+
+## PDF Compression and Unlocking
+
+The existing implementation may flatten pages into JPEG images, which can remove:
+- Selectable text.
+- Hyperlinks.
+- Some document structure.
+
+Preserve clear Khmer and English warnings.
+
+Do not silently imply that compression or unlocking preserves every original PDF property.
+
+---
+
+# 14. PDF AND IMAGE MEMORY MANAGEMENT
+
+Improve memory management throughout the project.
+
+Requirements:
+
+1. Revoke Object URLs at appropriate times.
+2. Avoid premature URL revocation during large downloads.
+3. Release Canvas memory when processing is finished.
+4. Use canvas.width = 0 and canvas.height = 0 in appropriate cleanup paths.
+5. Use try/finally for resource cleanup.
+6. Destroy PDF loading tasks when finished.
+7. Clean up PDF.js resources.
+8. Avoid retaining unnecessary image blobs.
+9. Avoid unnecessary duplicate Canvas rendering.
+10. Handle failed exports without leaving memory resources allocated.
+
+Inspect imageConverter.ts carefully.
+
+Add appropriate Canvas cleanup where missing.
+
+Do not introduce cleanup that breaks previews or downloads still in progress.
+
+---
+
+# 15. PERFORMANCE OPTIMIZATION AND CODE STRUCTURE
+
+The current project has large JavaScript chunks.
+
+The audit identified:
+
+- Main index bundle around 806.90 kB.
+- PDF engine bundle around 876.77 kB.
+
+Improve performance without breaking features.
+
+## 15.1 Bundle Splitting
+
+Inspect:
+- vite.config.ts
+- package configuration
+- PDF-related imports
+- Large component imports
+
+Use appropriate lazy loading and code splitting.
+
+Consider separating:
+- pdf-lib.
+- pdfjs-dist.
+- OCR resources.
+- Large editor components.
+
+Use the configuration options supported by the actual installed Vite version.
+
+Do not copy outdated Vite configuration examples blindly.
+
+## 15.2 Fix Vite Deprecation
+
+Inspect vite.config.ts.
+
+The audit identified use of:
+
+__dirname
+
+Replace it with an appropriate ESM-compatible approach, such as import.meta.dirname, only if supported by the actual runtime and configuration.
+
+Do not introduce a new configuration error.
+
+## 15.3 Refactor Large Components
+
+Consider gradually refactoring:
+
+- DocumentEditor.tsx.
+- translations.ts.
+- SignPdfView.tsx.
+- ReviewScanScreen.tsx.
+- PdfToolsView.tsx.
+- pdfEngine.ts.
+
+The goal is to improve maintainability.
+
+Do not rewrite entire components unnecessarily.
+
+Preserve:
+- Existing interfaces.
+- Existing state behavior.
+- Existing business logic.
+- Existing translations.
+- Existing user data.
+
+---
+
+# 16. CAMERA SCANNER AND DESKTOP SIDEBAR UX
+
+Inspect:
+- CameraScanner.tsx
+- CameraSheets.tsx
+- useCameraStream.ts
+- useLiveDocumentDetection.ts
+- detectionWorker.ts
+
+The audit found that the camera scanner overlay may cover the desktop sidebar.
+
+Improve the interface.
+
+Requirements:
+
+1. Keep camera scanning functional.
+2. Add a clear Back or Exit button.
+3. Ensure users can easily return to the previous screen.
+4. Prevent unintended sidebar coverage.
+5. Preserve live edge detection.
+6. Preserve Web Worker functionality.
+7. Ensure mobile camera layouts remain usable.
+8. Handle camera permission errors.
+9. Handle unsupported cameras.
+10. Stop camera streams correctly when exiting.
+
+---
+
+# 17. ACCESSIBILITY AND UI/UX IMPROVEMENTS
+
+Improve the overall application interface.
+
+Requirements:
+
+1. Consistent design across all tools.
+2. Professional and modern appearance.
+3. Responsive desktop layouts.
+4. Responsive tablet layouts.
+5. Responsive mobile layouts.
+6. Touch-friendly controls.
+7. Consistent modal sizes.
+8. Consistent button styles.
+9. Clear error messages.
+10. Clear loading states.
+11. Clear progress indicators.
+12. Keyboard accessibility.
+13. Visible keyboard focus.
+14. Proper dialog focus management.
+15. Appropriate ARIA labels.
+16. aria-live="polite" for progress updates where appropriate.
+17. Prevent horizontal overflow.
+18. Prevent overlapping controls.
+19. Avoid unnecessary animations.
+20. Preserve the existing application branding.
+
+For SaveImageModal and ExportDialog:
+- Implement an appropriate keyboard focus trap.
+- Ensure keyboard users can operate the dialog.
+- Restore focus to the triggering element when closed.
+- Support Escape where appropriate.
+
+Do not redesign the entire application without a reason.
+
+Improve existing UI while preserving its familiar navigation and functionality.
+
+---
+
+# 18. SECURITY AND PRIVACY IMPROVEMENTS
+
+Inspect the current security implementation.
+
+The audit found:
+- No dangerouslySetInnerHTML in src/.
+- No eval().
+- No new Function().
+- No document.write().
+- Existing dependency audit reported zero vulnerabilities.
+- Existing security headers are configured in vercel.json.
+- CSP is currently in Report-Only mode in the local configuration.
+
+Improve security carefully.
+
+Requirements:
+
+1. Validate uploaded files using actual file signatures.
+2. Apply PDF size limits.
+3. Avoid processing unsupported files.
+4. Avoid executing uploaded content.
+5. Keep document processing local whenever possible.
+6. Do not transmit private user documents to unnecessary external services.
+7. Explain any external network dependency.
+8. Preserve the existing privacy-first architecture.
+9. Monitor IndexedDB storage usage.
+10. Review Content Security Policy.
+11. Review external resource loading.
+12. Review camera permissions.
+13. Review download and sharing operations.
+
+## Content Security Policy
+
+Inspect vercel.json.
+
+The audit indicates that the local configuration and live deployment may differ.
+
+Requirements:
+
+- Review current security headers.
+- Review CSP directives.
+- Review required script sources.
+- Review worker sources.
+- Review WASM requirements.
+- Review blob: media requirements.
+- Check all application views.
+- Deploy Report-Only configuration only after the changes are ready.
+- Verify actual violations.
+- Do not switch to enforced CSP until all important application flows have been tested and legitimate violations have been resolved.
+
+Never claim the application is 100% secure.
+
+Provide an honest security report.
+
+---
+
+# 19. KHMER AND ENGLISH LANGUAGE SUPPORT
+
+Preserve the existing internationalization system.
+
+Inspect:
+
+src/i18n/translations.ts
+
+Requirements:
+
+1. Khmer must remain the default language.
+2. English must remain available.
+3. All new features must support both languages.
+4. All error messages must support both languages.
+5. All export instructions must support both languages.
+6. All upload validation messages must support both languages.
+7. All OCR messages must support both languages.
+8. All TXT to PDF controls must support both languages.
+9. Do not introduce Thai text.
+10. Avoid broken Unicode characters.
+11. Preserve Khmer text in Canvas rendering.
+12. Verify Khmer text in generated PDF files.
+
+Do not hardcode new user-facing strings directly into components when the existing translation system should be used.
+
+---
+
+# 20. TESTING AND QUALITY ASSURANCE
+
+Testing is mandatory.
+
+Do not simply edit files and claim everything works.
+
+Run actual commands and report actual results.
+
+## 20.1 Existing Unit Tests
+
+Run:
+
+bun run lint
+
+bun run test
+
+Preserve existing tests and add appropriate new tests.
+
+The previous audit reported:
+- 93/93 existing unit tests passed.
+
+The goal is to keep all existing tests passing and add tests for new functionality.
+
+## 20.2 Production Build
+
+Run:
+
+bun run build
+
+Resolve TypeScript errors, build errors, and configuration errors.
+
+Do not ignore build warnings without understanding them.
+
+## 20.3 Security Audit
+
+Run:
+
+bun audit
+
+Inspect any new dependency vulnerabilities.
+
+Do not introduce an unnecessary package with known security problems.
+
+## 20.4 Playwright End-to-End Tests
+
+The existing Playwright E2E suite has not been fully executed because Chromium binaries were not installed.
+
+Install the appropriate browser binaries if the environment permits.
+
+Run:
+
+bun run test:e2e
+
+If the command does not exist or is configured differently, inspect package.json and use the correct existing script or documented command.
+
+Add tests for:
+
+- Application startup.
+- Navigation.
+- Khmer language.
+- English language.
+- File uploads.
+- Drag and Drop.
+- Invalid file rejection.
+- PDF validation.
+- Image conversion.
+- PNG transparency.
+- WebP transparency.
+- Image export.
+- PDF export.
+- PDF sharing fallback.
+- ZIP export.
+- OCR.
+- OCR cancellation.
+- TXT download.
+- TXT to PDF.
+- Khmer Unicode.
+- Settings.
+- Backup and Restore.
+- Storage warnings.
+- Mobile responsiveness.
+
+## 20.5 Responsive Testing
+
+Test at minimum:
+
+Desktop:
+1440 × 900
+
+Mobile:
+390 × 844
+
+Also test other practical screen sizes.
+
+Check:
+- No horizontal overflow.
+- No overlapping buttons.
+- No broken modal layouts.
+- No inaccessible navigation.
+- No hidden essential actions.
+- Correct touch targets.
+- Correct scrolling.
+
+## 20.6 Real Device Testing
+
+When physical devices are available, test:
+
+iPhone:
+- Safari.
+- Chrome.
+- Sharing.
+- Saving images.
+- Saving PDFs.
+- Camera.
+- HEIC upload.
+- Khmer PDF rendering.
+
+Android:
+- Chrome.
+- Sharing.
+- Downloads.
+- Camera.
+- PDF export.
+- OCR.
+
+Do not claim physical-device tests passed if they were not performed.
+
+Clearly mark unavailable tests as NOT TESTED.
+
+---
+
+# 21. IMPORTANT REGRESSION PREVENTION
+
+The existing application already has many working features.
+
+Do not break or remove them.
+
+Preserve:
+
+- Landing Page.
+- Quick Tools.
+- How It Works.
+- About.
+- Document Library.
+- Folders.
+- Search.
+- Sort.
+- Multi-select.
+- Batch Delete.
+- PDF Import.
+- Image Import.
+- Camera Scanner.
+- Live Edge Detection.
+- Upload Queue.
+- Auto Detection.
+- Review Scan.
+- ZIP Export.
+- Document Editor.
+- Crop.
+- Perspective.
+- Rotate.
+- Clean & Enhance.
+- Filters.
+- Adjustments.
+- Annotations.
+- Signatures.
+- PDF Export.
+- PDF Tools.
+- Sign PDF.
+- Watermark.
+- Page Numbers.
+- Image Converter.
+- OCR.
+- Settings.
+- Language Switching.
+- Theme Switching.
+- Storage Usage.
+- Backup and Restore.
+- Error Boundary.
+- Toast Notifications.
+- Confirm Dialog.
+- Loading Screen.
+
+All existing tools must continue to work.
+
+Do not delete a feature simply because it is difficult to update.
+
+---
+
+# 22. IMPLEMENTATION WORKFLOW
+
+Follow this implementation workflow.
+
+## Step 1 — Inspect Before Editing
+
+- Inspect the current Git branch.
+- Inspect Git status.
+- Identify uncommitted modifications.
+- Review relevant files.
+- Understand existing implementations.
+- Identify dependencies.
+- Map affected components.
+- Create a safe rollback point.
+
+Do not overwrite local changes.
+
+## Step 2 — Build the Shared Systems
+
+Implement and test:
+- Universal Export Dialog.
+- Export Engine.
+- Reusable FileDropzone.
+- File Validation Utilities.
+- Shared mobile compatibility helpers.
+
+Avoid duplicate implementations.
+
+## Step 3 — Improve Existing Tools
+
+Update:
+- Document Editor.
+- Review Scan.
+- Image Converter.
+- PDF Tools.
+- Sign PDF.
+- OCR.
+- Dashboard.
+- Settings.
+
+Connect the shared components correctly.
+
+## Step 4 — Add New TXT to PDF Feature
+
+Implement:
+- TXT upload.
+- Text preview.
+- Khmer Unicode.
+- English.
+- PDF customization.
+- Multi-page rendering.
+- PDF preview.
+- Download.
+- Share.
+
+Verify actual generated PDF output.
+
+## Step 5 — Improve Security and Performance
+
+Implement:
+- File signature validation.
+- PDF size limits.
+- HEIC notices.
+- Storage warnings.
+- Memory cleanup.
+- Bundle optimization.
+- CSP review.
+- Large image protection.
+
+## Step 6 — Run Tests
+
+Run all available tests after each major group of changes.
+
+Do not wait until the end to discover errors.
+
+Fix regressions before moving forward.
+
+## Step 7 — Final Verification
+
+Run:
+- Lint.
+- Unit tests.
+- Production build.
+- Security audit.
+- Playwright E2E.
+- Responsive testing.
+
+Inspect generated files and test actual workflows.
+
+---
+
+# 23. FINAL DELIVERY REPORT
+
+When implementation is complete, provide a detailed report.
+
+Include:
+
+## A. Implementation Summary
+Explain every feature implemented.
+
+## B. Modified Files
+List every file created, modified, or removed.
+
+For each file, explain what changed.
+
+## C. New Dependencies
+List:
+- Package name.
+- Version.
+- Purpose.
+- Package size where available.
+- Why it was necessary.
+
+If no new dependencies were needed, state that clearly.
+
+## D. New Features
+Explain the TXT to PDF implementation and all other new functionality.
+
+## E. Bug Fixes
+Explain each problem that was fixed.
+
+## F. Mobile Compatibility
+Report iPhone, iPad, Android, and desktop test results separately.
+
+## G. Security
+Explain file validation, PDF limits, CSP review, storage handling, and remaining security limitations.
+
+## H. Testing Results
+
+Provide actual results:
+
+| Test | Result |
+|---|---|
+| TypeScript / Lint | PASS / FAIL / NOT TESTED |
+| Unit Tests | PASS / FAIL / NOT TESTED |
+| Production Build | PASS / FAIL / NOT TESTED |
+| Dependency Audit | PASS / FAIL / NOT TESTED |
+| Playwright E2E | PASS / FAIL / NOT TESTED |
+| Desktop Responsive | PASS / FAIL / NOT TESTED |
+| Mobile Responsive | PASS / FAIL / NOT TESTED |
+| iPhone Real Device | PASS / FAIL / NOT TESTED |
+| Android Real Device | PASS / FAIL / NOT TESTED |
+| Khmer PDF Rendering | PASS / FAIL / NOT TESTED |
+| PNG Transparency | PASS / FAIL / NOT TESTED |
+| WebP Transparency | PASS / FAIL / NOT TESTED |
+
+Never invent test results.
+
+## I. Remaining Problems
+List anything that could not be completed.
+
+Explain why and what is required.
+
+## J. Production Readiness
+Give an honest assessment of whether the application is ready for production.
+
+---
+
+# 24. STRICT FINAL INSTRUCTIONS
+
+- I have approved all the work described in this prompt.
+- Do not ask me again whether I approve each implementation.
+- Do not stop after writing an implementation plan.
+- Do not only explain how to fix the problems.
+- Actually inspect and modify the source code.
+- Implement all requirements.
+- Do not skip difficult features silently.
+- Do not create fake functionality.
+- Do not create fake test results.
+- Do not break existing functionality.
+- Do not destroy existing user data.
+- Do not change the database structure unnecessarily.
+- Do not add Firebase or a backend.
+- Do not add AI Scam Detection.
+- Do not add unnecessary dependencies.
+- Do not introduce Thai-language content.
+- Keep Khmer and English support throughout.
+- Keep the application privacy-first and local-first.
+- Test every important implementation.
+- Fix errors before declaring completion.
+
+**FINAL GOAL:**
+
+Transform Ching Jang Scanner into a professional, reliable, fast, secure, privacy-first document scanning and PDF utility web application with excellent Khmer and English support, consistent upload and export systems, high-quality image processing, improved OCR, TXT-to-PDF conversion, and dependable desktop and mobile experiences.
+
+Start by inspecting the actual project files and then proceed with implementation. Do not replace the existing application with a new project.
